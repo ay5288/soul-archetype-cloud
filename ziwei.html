@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOUL ARCHETYPE｜高訂浪漫紫微・靈魂美學與身心養生實驗室</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="top-bar with-tall-logo">
+  <div class="tall-logo-box"><img src="/static/logo.png" alt="Logo"></div>
+  <div class="top-right-content">
+    <div class="header-row">
+      <div class="brand">✦ SOUL ARCHETYPE｜東方版 MBTI 靈魂與身心美學實驗室</div>
+      <div class="mode-tabs">
+        <button class="tab-btn active" id="tabHuman" onclick="switchMode('human')">👤 單人靈魂原型</button>
+        <button class="tab-btn" id="tabStyle" onclick="switchMode('style')">👗 個人色彩穿搭</button>
+        <button class="tab-btn" id="tabWellness" onclick="switchMode('wellness')">🌿 養生飲食健身</button>
+        <button class="tab-btn" id="tabPet" onclick="switchMode('pet')">🐾 毛孩前世合盤</button>
+        <a href="/synastry" class="synastry-link">💞 雙人伴侶高訂合盤 →</a>
+      </div>
+    </div>
+
+    <div class="form-group" id="humanForm">
+      <label>國曆出生日期：</label><input type="date" id="solarDate" value="1995-08-18">
+      <select id="timeIndex"></select>
+      <select id="gender"><option value="女" selected>女命</option><option value="男">男命</option></select>
+      <button class="action-btn" id="btnHumanRun" onclick="generateHumanChart()">✨ 立即解碼靈魂原型</button>
+    </div>
+
+    <div class="form-group" id="styleForm" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed rgba(217,107,138,0.25);">
+      <label>膚色調性：</label>
+      <select id="skinTone">
+        <option value="白皙冷調（血管偏藍紫、曬太陽易泛紅）">❄️ 白皙冷調肌</option>
+        <option value="自然暖調（象牙白/自然膚、曬太陽易變小麥色）" selected>☀️ 自然暖調肌</option>
+        <option value="健康小麥色 / 橄欖肌">🌾 健康小麥 / 橄欖肌</option>
+      </select>
+      <label>穿搭場合：</label>
+      <select id="occasion">
+        <option value="日常質感通勤與咖啡廳約會" selected>☕ 日常質感通勤 & 約會</option>
+        <option value="重要商務談判與職場升遷氣場">💼 重要商務 & 職場開運氣場</option>
+        <option value="浪漫晚餐約會與招桃花魅力穿搭">💕 浪漫約會 & 招桃花穿搭</option>
+      </select>
+      <button class="action-btn pet-btn" onclick="generateStyleChart()">👗 診斷命定四季色彩與穿搭</button>
+    </div>
+
+    <div class="form-group" id="wellnessForm" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed rgba(217,107,138,0.25);">
+      <label>身心目標：</label>
+      <select id="healthGoal">
+        <option value="健康體態雕塑、消水腫與提升基礎代謝" selected>✨ 體態雕塑 & 消水腫代謝</option>
+        <option value="改善熬夜疲勞、舒壓助眠與養顏氣色">🌙 舒壓助眠 & 紅潤好氣色</option>
+        <option value="增肌減脂、強化核心肌群與精力續航">💪 增肌減脂 & 核心體能強化</option>
+        <option value="腸胃調理、改善久坐循環與內分泌平衡">🍵 腸胃調理 & 循環代謝平衡</option>
+      </select>
+      <label>日常活動量：</label>
+      <select id="activityLevel">
+        <option value="久坐辦公室、幾乎無固定運動習慣">🪑 久坐少動（新手入門）</option>
+        <option value="每週運動 1-2 次（散步、瑜珈或輕有氧）" selected>🚶‍♀️ 輕度活動（每週 1-2 次）</option>
+        <option value="每週規律健身重訓或跑步 3 次以上">🏋️‍♀️ 規律訓練（每週 3 次以上）</option>
+      </select>
+      <button class="action-btn pet-btn" onclick="generateWellnessChart()">🌿 生成五行養生與健身處方</button>
+    </div>
+
+    <div class="form-group" id="petForm" style="display:none;">
+      <input type="text" id="petName" value="柴犬豆豆" placeholder="毛孩名字/品種" style="width:140px;">
+      <label>生日 / 領養日：</label><input type="date" id="petDate" value="2022-05-10">
+      <select id="petTime"></select>
+      <select id="petGender"><option value="男">男生 (公)</option><option value="女">女生 (母)</option></select>
+      <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#b85d78; font-weight:600;">
+        <input type="checkbox" id="includeOwner" checked> 同步與「飼主生日」進行前世今生合盤
+      </label>
+      <button class="action-btn pet-btn" onclick="generatePetChart()">🐾 感應毛孩與人寵緣分</button>
+    </div>
+  </div>
+</div>
+
+<div class="main-container">
+  <div class="grid-board" id="boardGrid">
+    <div class="center-box" id="centerBox">
+      <div class="center-title">✦ 專屬靈魂與身心星盤 ✦</div>
+      <div class="center-detail">支援「東方版 MBTI 靈魂原型」、「四季色彩穿搭」、「五行養生健身」與「人寵合盤」語音解碼</div>
+    </div>
+  </div>
+  <div class="ai-panel">
+    <div class="ai-header">
+      <span class="panel-title" id="panelTitle">🎙️ AI 靈魂原型解碼師</span>
+      <div style="display:flex; gap:8px;">
+        <button class="v-btn" onclick="speakText()">🔊 語音朗讀</button>
+        <button class="v-btn" onclick="stopSpeak()">⏹ 停止</button>
+      </div>
+    </div>
+    <div class="ai-output" id="aiOutput">歡迎來到高訂靈魂與身心美學實驗室。選擇上方分頁即可體驗靈魂原型、個人四季色彩穿搭、五行養生健身與毛孩合盤！</div>
+    <div class="quick-btns" id="humanQuickBtns">
+      <button class="q-btn" onclick="askTopic('請用東方版 MBTI 靈魂原型角度，解析我最適合的職涯方向與天賦？')">💼 天賦與職涯原型</button>
+      <button class="q-btn" onclick="askTopic('請解析我最容易內耗的情緒盲點，以及 2027 能量升級指南？')">🌙 情緒盲點與療癒</button>
+      <button class="q-btn" onclick="askTopic('請解析我的靈魂正緣是什麼原型，以及感情相處之道？')">💕 靈魂正緣原型</button>
+    </div>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+<script src="/static/cosmos.js"></script>
+</body>
+</html>
