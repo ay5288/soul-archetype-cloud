@@ -145,16 +145,29 @@ def generate_chart_summary(solar_date: str, time_index: int, gender: str) -> str
     return "\n".join(lines)
 
 
+# 三層免費模型自動備援順位（主力忙線時自動無縫切換，免費額度直接翻倍）
+FALLBACK_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash"
+]
+
 def call_ollama_raw(sys_prompt: str, user_prompt: str, temp: float = 0.75) -> str:
-    try:
-        res = GEMINI_CLIENT.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=user_prompt,
-            config=types.GenerateContentConfig(system_instruction=sys_prompt, temperature=temp)
-        )
-        return res.text.strip()
-    except Exception as e:
-        return f"星象推演連線忙碌中，請稍後再試 ({e})"
+    last_err = ""
+    for model_name in FALLBACK_MODELS:
+        try:
+            res = GEMINI_CLIENT.models.generate_content(
+                model=model_name,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(system_instruction=sys_prompt, temperature=temp)
+            )
+            if res.text:
+                return res.text.strip()
+        except Exception as e:
+            last_err = str(e)
+            print(f"⚠️ 模型 {model_name} 忙碌中，自動切換下一順位備援模型... ({e})")
+            continue
+    return f"星象推演目前尖峰人潮較多，請稍等 10 秒再試一次喔！✨ ({last_err})"
 
 def human_like_chat(user_id: str, user_text: str, extra_instruction: str = "") -> str:
     dynamic_system = CHAT_SYSTEM_PROMPT
@@ -174,15 +187,25 @@ def human_like_chat(user_id: str, user_text: str, extra_instruction: str = "") -
         role = "user" if msg["role"] == "user" else "model"
         gemini_contents.append(types.Content(role=role, parts=[types.Part.from_text(text=msg["content"])]))
 
-    try:
-        res = GEMINI_CLIENT.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=gemini_contents,
-            config=types.GenerateContentConfig(system_instruction=dynamic_system, temperature=0.78)
-        )
-        reply = res.text.strip()
-    except Exception as e:
-        reply = f"哎呀，我剛剛突然有點恍神，你可以再跟我說一次嗎？({e})"
+    reply = None
+    last_err = ""
+    for model_name in FALLBACK_MODELS:
+        try:
+            res = GEMINI_CLIENT.models.generate_content(
+                model=model_name,
+                contents=gemini_contents,
+                config=types.GenerateContentConfig(system_instruction=dynamic_system, temperature=0.78)
+            )
+            if res.text:
+                reply = res.text.strip()
+                break
+        except Exception as e:
+            last_err = str(e)
+            print(f"⚠️ 聊天模型 {model_name} 忙碌中，自動切換備援模型... ({e})")
+            continue
+
+    if not reply:
+        reply = f"哎呀，現在來找我聊心事的人好多喔，等我喘口氣 10 秒鐘再跟我說一次好嗎？😊 ({last_err})"
 
     user_chat_histories[user_id].append({"role": "assistant", "content": reply})
     return reply
