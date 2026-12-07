@@ -135,7 +135,7 @@ def generate_chart_summary(solar_date: str, time_index: int, gender: str) -> str
     for p_name in ["命宮", "官祿宮", "財帛宮", "夫妻宮", "遷移宮", "福德宮", "疾厄宮"]:
         p = palace_map.get(p_name)
         if not p: continue
-        majors = [f"{s['name']}({s['brightness'] or '平'}){f'[化{s[\"mutagen\"]}]' if s['mutagen'] else ''}" for s in p["major_stars"]]
+        majors = [f"{s['name']}({s['brightness'] or '平'}){f'[化{s["mutagen"]}]' if s['mutagen'] else ''}" for s in p["major_stars"]]
         lines.append(f"• {p_name}：{'、'.join(majors) if majors else '空宮'}")
     return "\n".join(lines)
 
