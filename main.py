@@ -31,10 +31,11 @@ class SynastryReq(BaseModel):
     vip_code: str; p1_name: str; p1_date: str; p1_time: int; p1_gender: str
     p2_name: str; p2_date: str; p2_time: int; p2_gender: str; relation_type: str
 
-@app.get("/")
-@app.get("/ziwei")
+@app.api_route("/", methods=["GET", "HEAD"])
+@app.api_route("/ziwei", methods=["GET", "HEAD"])
 async def page_ziwei():
     return FileResponse("ziwei.html")
+
 
 @app.get("/synastry")
 async def page_synastry():
