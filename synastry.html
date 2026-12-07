@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOUL ARCHETYPE｜雙人靈魂契合度・高訂合盤實驗室</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  .cards-row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 22px; }
+  @media (max-width: 780px) { .cards-row { grid-template-columns: 1fr; } }
+  .person-card, .vip-bar, .glass-box { padding: 22px 26px; }
+  .card-title { font-size: 18px; font-weight: 700; color: var(--rose-gold); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(217,107,138,0.18); }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+  .vip-bar { margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; justify-content: center; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1.55fr; gap: 24px; }
+  @media (max-width: 880px) { .result-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar with-tall-logo" style="margin-bottom:22px;">
+    <div class="tall-logo-box"><img src="/static/logo.png" alt="Logo" style="height:110px;"></div>
+    <div class="top-right-content" style="justify-content:center;">
+      <div class="header-row" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+        <div class="brand">💞 SOUL ARCHETYPE｜雙人靈魂契合度・高訂合盤</div>
+        <a href="/ziwei" class="synastry-link">← 返回單人與身心美學星盤</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards-row">
+    <div class="person-card">
+      <div class="card-title">✦ 第一位靈魂檔案（甲方）</div>
+      <div class="field-grid">
+        <div class="field"><label>稱呼 / 暱稱</label><input type="text" id="p1Name" value="我方"></div>
+        <div class="field"><label>性別</label><select id="p1Gender"><option value="女" selected>女命</option><option value="男">男命</option></select></div>
+        <div class="field"><label>國曆出生日期</label><input type="date" id="p1Date" value="1995-08-18"></div>
+        <div class="field"><label>出生時辰</label><select id="p1Time"></select></div>
+      </div>
+    </div>
+
+    <div class="person-card">
+      <div class="card-title">✦ 第二位靈魂檔案（乙方）</div>
+      <div class="field-grid">
+        <div class="field"><label>稱呼 / 暱稱</label><input type="text" id="p2Name" value="對方"></div>
+        <div class="field"><label>性別</label><select id="p2Gender"><option value="男" selected>男命</option><option value="女">女命</option></select></div>
+        <div class="field"><label>國曆出生日期</label><input type="date" id="p2Date" value="1992-05-15"></div>
+        <div class="field"><label>出生時辰</label><select id="p2Time"></select></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vip-bar">
+    <div class="field">
+      <label style="color:#b83358; font-weight:700;">🔑 VIP 專屬兌換碼（測試碼：VIP2026TEST）</label>
+      <input type="text" id="vipCode" placeholder="輸入序號如 ZW-XXXXXX" style="min-width:220px; border-color:#d96b8a;">
+    </div>
+    <div class="field">
+      <label>深度合盤主題</label>
+      <select id="relationType" style="min-width:220px;">
+        <option value="感情伴侶與靈魂契合度">💕 感情伴侶與靈魂契合度</option>
+        <option value="商業合夥與事業互補度">🤝 商業合夥與事業互補度</option>
+        <option value="親子與家庭溝通相處">🏠 親子與家庭溝通相處</option>
+      </select>
+    </div>
+    <button class="action-btn pet-btn" onclick="runSynastry()">🔮 驗證序號並開啟靈魂合盤</button>
+  </div>
+
+  <div class="result-grid">
+    <div class="glass-box">
+      <div class="ai-header"><span class="panel-title">📜 雙方星曜結構對照</span></div>
+      <div class="chart-card" id="p1ChartBox">尚未排盤</div>
+      <div class="chart-card" id="p2ChartBox" style="margin-bottom:0;">尚未排盤</div>
+    </div>
+
+    <div class="glass-box" style="display:flex; flex-direction:column; min-height:420px;">
+      <div class="ai-header">
+        <span class="panel-title">🎙️ AI 靈魂原型雙盤深度報告</span>
+        <div style="display:flex; gap:8px;">
+          <button class="v-btn" onclick="speakReport()">🔊 語音朗讀</button>
+          <button class="v-btn" onclick="stopSpeak()">⏹ 停止</button>
+        </div>
+      </div>
+      <div class="ai-output" id="readingOutput">輸入雙方出生資訊與 VIP 兌換碼後，點擊「驗證序號並開啟靈魂合盤」，系統將交叉比對雙方命宮、夫妻宮與四化飛星，並以台灣女聲為您深度解碼。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TIMES = [
+  "早子時 (00:00-01:00)", "丑時 (01:00-03:00)", "寅時 (03:00-05:00)", "卯時 (05:00-07:00)",
+  "辰時 (07:00-09:00)", "巳時 (09:00-11:00)", "午時 (11:00-13:00)", "未時 (13:00-15:00)",
+  "申時 (15:00-17:00)", "酉時 (17:00-19:00)", "戌時 (19:00-21:00)", "亥時 (21:00-23:00)", "晚子時 (23:00-24:00)"
+];
+['p1Time', 'p2Time'].forEach(id => {
+  const sel = document.getElementById(id);
+  TIMES.forEach((t, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx; opt.text = t;
+    if (idx === 6) opt.selected = true;
+    sel.appendChild(opt);
+  });
+});
+
+let currentReport = "";
+
+async function runSynastry() {
+  const vip_code = document.getElementById('vipCode').value.trim();
+  if (!vip_code) { alert("⚠️ 請先輸入 VIP 兌換碼！（測試可輸入：VIP2026TEST）"); return; }
+
+  const payload = {
+    vip_code,
+    p1_name: document.getElementById('p1Name').value || "甲方",
+    p1_date: document.getElementById('p1Date').value,
+    p1_time: parseInt(document.getElementById('p1Time').value),
+    p1_gender: document.getElementById('p1Gender').value,
+    p2_name: document.getElementById('p2Name').value || "乙方",
+    p2_date: document.getElementById('p2Date').value,
+    p2_time: parseInt(document.getElementById('p2Time').value),
+    p2_gender: document.getElementById('p2Gender').value,
+    relation_type: document.getElementById('relationType').value
+  };
+
+  document.getElementById('readingOutput').innerText = "✨ 正在驗證 VIP 序號並交叉感應雙方星盤磁場，請稍候...";
+
+  const res = await fetch('/api/ziwei_synastry', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    document.getElementById('readingOutput').innerText = "❌ 驗證失敗：" + err.detail;
+    alert(err.detail); return;
+  }
+
+  const data = await res.json();
+  document.getElementById('p1ChartBox').innerText = `【${payload.p1_name}】\n` + data.p1_chart;
+  document.getElementById('p2ChartBox').innerText = `【${payload.p2_name}】\n` + data.p2_chart;
+  currentReport = data.reading + `\n\n────────────────────\n🎫 本次已扣除 1 次額度，此序號剩餘可用次數：【${data.remaining_credits} 次】`;
+  document.getElementById('readingOutput').innerText = currentReport;
+  speakReport();
+}
+
+function speakReport() {
+  if (!currentReport || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = currentReport.replace(/[#*【】✨🔮💕🤝🏠🎫─]/g, '');
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = 'zh-TW'; utter.rate = 0.96;
+  window.speechSynthesis.speak(utter);
+}
+function stopSpeak() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+</script>
+<script src="/static/cosmos.js"></script>
+</body>
+</html>
