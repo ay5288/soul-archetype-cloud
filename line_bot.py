@@ -47,7 +47,7 @@ def build_pro_quick_reply():
         QuickReplyItem(action=MessageAction(label="🐾 毛孩前世合盤", text="如何測毛孩靈魂與人寵合盤？")),
         QuickReplyItem(action=MessageAction(label="🔮 2027流年運勢", text="請幫我深度解析2027流年運勢")),
         QuickReplyItem(action=MessageAction(label="🎫 查詢額度", text="查詢額度")),
-        QuickReplyItem(action=MessageAction(label="🔄 重新開始聊天", text="重新開始"))
+        QuickReplyItem(action=MessageAction(label="🔄 重新開始聊天", text="重新開始")),
         QuickReplyItem(action=MessageAction(label="🛍️ 命定開運飾品/VIP", text="請問蝦皮賣場有哪些開運飾品跟VIP方案？")),
 
     ]
