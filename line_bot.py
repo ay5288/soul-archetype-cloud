@@ -48,6 +48,8 @@ def build_pro_quick_reply():
         QuickReplyItem(action=MessageAction(label="🔮 2027流年運勢", text="請幫我深度解析2027流年運勢")),
         QuickReplyItem(action=MessageAction(label="🎫 查詢額度", text="查詢額度")),
         QuickReplyItem(action=MessageAction(label="🔄 重新開始聊天", text="重新開始"))
+        QuickReplyItem(action=MessageAction(label="🛍️ 命定開運飾品/VIP", text="請問蝦皮賣場有哪些開運飾品跟VIP方案？")),
+
     ]
     return QuickReply(items=items)
 
@@ -73,6 +75,19 @@ def handle_msg(event):
         if txt in ["清除記憶", "重新開始"]:
             core.user_chat_histories[uid].clear()
             msgs = [TextMessage(text="好喔，我們重新開始聊吧！今天過得還好嗎？最近有沒有什麼想聊聊的心事呀😊")]
+        elif any(kw in txt for kw in ["購買方案", "蝦皮", "賣場", "怎麼買", "價格"]):
+         shop_msg = (
+             "歡迎逛逛我們的【SOUL ARCHETYPE 官方蝦皮選品店】🛍️✨\n\n"
+             "👑 數位 VIP 兌換序號（解鎖 2027 十二個月流月指南 / 雙人合盤）\n"
+             "💎 四化能量純銀開運飾品（隨盒附贈專屬命盤調頻卡）\n\n"
+             "👇 點擊下方連結直接前往下單（每日晚上 20:30 集中發卡與出貨）：\n"
+             "https://shopee.tw"
+         )
+         msgs = [TextMessage(text=shop_msg)]
+         v_msg = make_voice_bubble("歡迎來到我們的官方蝦皮選品店，裡面有專屬你的四化能量開運飾品，還有可以解鎖流月指南跟雙人合盤的 VIP 兌換碼，每天晚上八點半都會準時為你出貨喔！")
+         if v_msg:
+             msgs.append(v_msg)
+
         elif txt in ["查詢額度", "點數"]:
             msgs = [TextMessage(text=f"你目前還有【{core.get_line_credits(uid)} 次】深度專題解碼額度喔！隨時想聊深度運勢都可以問我✨")]
         elif "毛孩" in txt or "寵物" in txt:
